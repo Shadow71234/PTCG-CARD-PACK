@@ -1,57 +1,74 @@
 ---
 name: ptcg-card-pack
-description: Build a minimalist, luxury PTCG Pocket-style booster pack web app in a single self-contained HTML file from the user's images. Dynamically designs a bespoke, opaque, spoiler-free foil booster pack matching the art's theme (never hardcoded to one style), features swipe-to-tear physics, face-down 3D flip reveals, distinct non-overexposed SR/SSR/UR material textures, and refined non-harsh Web Audio chimes. Use when the user asks to turn AI images or illustrations into a tear-open trading card pack, blind-box card reveal, or PTCG-style showcase.
+description: Build a minimalist, luxury PTCG Pocket-style booster pack web app in a single self-contained HTML file from the user's images. Automatically matches the user's prompt language (English, Chinese, Japanese, etc.), dynamically designs a bespoke opaque foil pack and separate flat rigid card back matching the art's theme, features gap-free progressive swipe-to-tear physics with continuous foil-rip Web Audio, non-black atmospheric staging, mobile gyroscope tilt, 2.5D layered SSR/UR parallax foil cards with 360° rotatable inspect, and one-click PNG poster export. Use when the user asks to turn AI images or illustrations into a tear-open trading card pack, blind-box card reveal, or PTCG-style showcase.
+metadata:
+    version: 1.1.0
 ---
-# PTCG Card Pack
+# PTCG Card Pack (v1.1)
 
 Deliver a pure, art-first, collector-grade PTCG Pocket pack-opening experience in one self-contained HTML file. Keep the interface stripped down to the artwork and tactile pack interaction: no toolbars, no upload studios, no settings forms, and no cluttered UI.
 
 ## When to Use
 
 - The user provides images (or AI-generated artwork) and asks to wrap them into a tear-open PTCG-style booster pack.
-- The user wants a blind-box card pack reveal with swipe-to-tear opening, face-down suspense, and rarity foil effects.
-- The user asks for a minimalist interactive showcase for trading cards.
+- The user wants a blind-box card pack reveal with swipe-to-tear opening, face-down suspense, 2.5D rotatable high-tier cards, cinematic UR pull animations, and rarity foil effects.
+- The user asks for a minimalist interactive showcase for trading cards with optional PNG card poster export.
 
 ## Steps
 
-1. **Analyze the Artwork & Match the Theme Dynamically**
-   - Inspect all user-provided images for genre, mood, color palette, and aspect ratio. Never hardcode a single aesthetic (such as ancient Chinese / gold magnolia) across different themes.
-   - Generate a **bespoke, completely opaque, spoiler-free foil booster pack artwork** with `image_gen:generate_image` (aspect ratio `3:4`, studio lighting, metallic foil crinkles, crimped seams, text-free, no characters/faces/watermarks) tailored directly to the images' theme:
-     - **Eastern fantasy / Guofeng**: Midnight indigo or celadon-to-violet pearlescent silk foil with embossed metallic clouds, cranes, or floral crest.
-     - **Cyberpunk / Sci-Fi**: Gunmetal obsidian chrome foil with neon cyan/magenta geometric circuit crest and prism sheen.
+1. **Match the User's Prompt Language Automatically**
+   - Detect the language of the user's request (Simplified/Traditional Chinese, English, Japanese, Korean, etc.) and generate **all** text in that exact language: `<html lang="...">`, `<title>`, pack title, card names, swipe/flip/next hints, `360°` inspect labels, auto-rotate / reset / export / close buttons, replay/mute `title`/`aria-label`, and toast messages.
+   - Keep standard collector rarity badges (`SR`, `SSR`, `UR`) universal unless the user specifies otherwise.
+
+2. **Analyze the Artwork & Generate Both Pack Wrapper and Flat Card Back**
+   - Inspect all user-provided images for genre, mood, color palette, and aspect ratio. Never hardcode a single aesthetic across different themes.
+   - Generate a **bespoke, completely opaque, spoiler-free foil booster pack wrapper** (`image_gen:generate_image`, `3:4`, studio lighting, metallic foil crinkles, crimped seams, text-free, no characters/faces/watermarks) matching the images' theme:
+     - **Eastern fantasy / Guofeng**: Indigo or celadon-to-violet pearlescent silk foil with embossed metallic clouds, cranes, or floral crest.
+     - **Cyberpunk / Sci-Fi**: Gunmetal obsidian chrome foil with neon cyan/magenta geometric circuit crest.
      - **Cosmic / High Fantasy**: Deep astral navy foil with silver-gold constellation medallion and arcane runes.
+     - **Dark Blade / Action**: Brushed gunmetal steel foil with crossed blades and icy-cyan/crimson metallic reflections.
      - **Cute / Pop / Modern**: Pastel iridescent holo foil with glossy embossed ribbon or star emblem.
-     - **Dark Gothic / Horror**: Matte charcoal silver foil with embossed filigree rose or thorn crest.
-   - Match page backdrop lighting, typography (serif vs. geometric sans), card-back crest, particle colors, and chime scale to that same theme.
+   - Generate a **separate, perfectly flat, rigid collector card back** (`image_gen:generate_image`, `2:3`, edge-to-edge symmetrical matte/velvet-foil engraving with embossed crest and filigree border — **no wrinkles, no plastic, no booster-pouch crimps**). Never reuse the wrinkled foil pouch photo as the card back.
+   - Style the page backdrop as an **atmospheric, non-black tinted stage** (frosted radial mood lighting + subtle perspective floor) matched to the artwork's palette.
 
-2. **Prepare Clean Card Crops & Seamless Tear Strip**
-   - If user images are wide reference sheets or turnarounds, crop tightly around the strongest portrait/full-body focal area at roughly `63:88` vertical ratio using Python Pillow (`object-position: top center` in CSS), removing any stray neighboring figures at the edges. Keep a resized copy of the original sheet so the zoomed inspect modal can toggle viewing the full original artwork.
-   - Detect the non-black bounding box of the generated foil pack image, trim outer margins, and slice off the top ~11.5% (`pouch_top.jpg`) and lower ~88.5% (`pouch_body.jpg`) so the actual crimped foil tear strip rips cleanly away along the seam.
-   - Compress all images (cards max width ~640px, full sheets ~1100px, JPEG quality ~85) and embed everything as base64 data URIs inside the single `.html` file.
+3. **Prepare Clean Card Crops, Border-Free Tear Slices & 2.5D Layers**
+   - Crop wide reference sheets tightly around the focal subject (`~63:88` / `1:1.4` vertical ratio, `object-position: top center`).
+   - Tight-crop **all black outer margins** off the generated foil pouch image before slicing into `pouch_top.jpg` (~11–11.5%) and `pouch_body.jpg` (~88.5–89%). Also crop the flat card back to `1:1.4`.
+   - For high-tier **`SSR` / `UR` cards**, when the background allows clean segmentation (e.g. Python OpenCV/NumPy studio-gradient cutout), split the image into:
+     - `bg` layer (smooth atmospheric background pushed backward in Z and drifting opposite to the view angle),
+     - `fg` layer (transparent WebP/PNG cutout of the character/weapon floating forward in Z with soft drop-shadow).
+   - Compress and embed all assets as base64 data URIs inside the single `.html` file.
 
-3. **Build Minimalist, Spoiler-Free Pack & Card Flip Flow**
-   - **Zero clutter**: Only render the centered pack over a subtle atmospheric spotlight with drifting motes, one tiny corner mute toggle, and a quiet replay button (`重封` / `Replay`) shown only after all cards are revealed.
-   - **Opaque sealed pack**: Never leak the pull cards on the pack front. Add pointer-tracked holographic prism sheen over the opaque wrapper and a subtle hairline shimmer along the tear seam (`touch-action: none` + pointer capture). Dragging past ~72% (or tapping the seam) separates the top foil strip and bursts particles.
-   - **Face-down reveal stack (PTCG suspense)**: Cards emerge **face down** showing the themed opaque card back (reusing the full wrapper crest) with a pulsing rarity aura behind each card. Tapping flips the card 180 degrees in 3D to reveal the art, then tapping again dismisses it to reveal the next.
-   - **Prevent 3D flip clipping / aura bleed**: Separate Z-layers explicitly (`.face-back { transform: rotateY(0deg) translateZ(1px); }`, `.face-front { transform: rotateY(180deg) translateZ(1px); }`, `.back-aura { transform: translateZ(-24px); }`) and fade out `.back-aura` immediately when the flip begins so half the card never flashes purple/gold mid-rotation.
+4. **Gap-Free Progressive Tear Physics & Continuous Foil-Rip Audio**
+   - **Zero clutter**: Centered sealed pack, tiny corner mute toggle, and a quiet replay button shown only after all cards are revealed.
+   - **Gap-free split-flap tearing** (`touch-action: none` + pointer capture):
+     - Anchor `pouch-top-stay` (`clip-path: inset(0 0 0 pct%)`) and `pouch-top-flap` (`clip-path: inset(0 (100-pct)% 0 0)`) along the exact same horizontal line.
+     - Dynamically set `topFlap.style.transformOrigin = "${pct}% 100%"` (right at the live tear hinge) with a smooth, small upward lift/rotation (`rotate(-p * 9.5deg)`). Never use a fixed distant origin that creates a missing V-notch gap mid-tear.
+     - Reveal a glowing volumetric seam line (`scaleX(p)`), emit directional sparks at the tab, add subtle tension micro-shake + haptic detent pulses (`navigator.vibrate?.(9)`), spring back below ~78%, and cleanly pop/detach the strip at ~78%.
+   - **Continuous Web Audio foil-rip synthesizer**: On drag, modulate filtered pink/white noise + micro-fiber transient grain + rapid triangle LFO amplitude modulation scaled by drag velocity and progress (starts/stops immediately with finger motion), finishing with a crisp tear sweep and soft sine/overtone chime chord. Avoid harsh sawtooth waves or loud abrupt white-noise bursts.
 
-4. **Apply Distinct, Non-Overexposed `SR` / `SSR` / `UR` Materials**
-   - Avoid harsh `mix-blend-mode: color-dodge` over light artwork, which blows out faces and paper textures. Use balanced `soft-light` or `overlay` with slightly deepened card art (`brightness(0.90-0.92)`, subtle contrast boost) so every line and highlight stays crisp.
-   - Differentiate rarity tiers clearly through border weight, micro-texture, and sheen:
-     - **`SR`**: Clean matte metallic/tinted thin border, brushed satin grain texture, understated diagonal soft-light sweep, no heavy sparkles.
-     - **`SSR`**: Dual-tone gradient border with delicate corner brackets, subtle pearlescent diamond lattice micro-texture, soft iridescent refraction, and sparse glints.
-     - **`UR`**: Heavy embossed collector frame with double inner hairline border and prominent corner ornaments, fine sunburst foil engraving, warm metallic glow, and sculpted gradient nameplate/badge.
+5. **Mobile Gyroscope Tilt (`DeviceOrientationEvent`)**
+   - Support smooth low-pass clamped tilt (`-16deg..16deg`) via `DeviceOrientationEvent` alongside pointer tilt. Request iOS 13+ permission safely inside the first user gesture in `try/catch`, failing silently when unsupported.
 
-5. **Synthesize Refined, Non-Harsh Web Audio SFX**
-   - Initialize `AudioContext` strictly on the first user gesture and provide a minimal mute toggle.
-   - Avoid harsh sawtooth waves and loud high-pass white-noise "pa" bursts upon opening.
-   - Keep tearing feedback to soft, textured bandpass foil crinkles tracking drag progress; trigger gentle sine/overtone chime chords on pack open and card flip (pentatonic for Eastern/fantasy themes, crystalline bell intervals for sci-fi/modern themes), scaling chord richness from `SR` to `SSR` to `UR`.
+6. **Face-Down Reveal Stack, Luxury `SR`/`SSR`/`UR` 2.5D Materials & 360° Rotate**
+   - Emerge cards **face down** showing the **flat rigid collector card back** (never the foil pouch). Separate 3D planes explicitly (`translateZ(1px)` on faces, `translateZ(-28px)` on `.back-aura`) and fade `.back-aura` immediately on flip to prevent mid-rotation clipping.
+   - **Cinematic `UR` entrance**: Dim the stage with a subtle radial spotlight vignette, lengthen flip easing (`~0.92s`), trigger haptic pulse, and release a metallic gold spark burst.
+   - **Non-overexposed luxury materials** (`soft-light` / `overlay` + `brightness(0.92-0.96)`, never harsh `color-dodge` washout):
+     - **`SR`**: Brushed slate-silver thin border, subtle satin diagonal sheen.
+     - **`SSR`**: Platinum-silver & glacial sapphire double-beveled frame, crisp corner diamond ticks, micro-diagonal etched foil & restrained pearl prism *behind* the cutout foreground (`layer-fg`).
+     - **`UR`**: Heavy obsidian & 24K brushed champagne-gold double frame, ornate SVG corner filigree brackets, subtle rotating geometric mandala/crest + fine gold-leaf guilloché etching *behind* the floating cutout character, warm gold badge and hairline nameplate.
+     - Keep frame, corners, and typography pinned firmly at `depth = 0` (zero parallax drift).
+   - **Obvious 360° rotatable inspect**:
+     - Immediately after flipping a card during reveal, show a sleek **`360°` inspect pill button** below the card (in the user's prompt language). Clicking any card in the final spread also opens the same lightbox.
+     - Render a real 3D rotor with **extruded metallic slab-edge layers**, front 2.5D card, and **flat collector card back** at 180°. Support drag-to-rotate 360° with momentum inertia, live angle-to-parallax UV tracking, an **auto-rotate toggle** (enabled by default for `SSR`/`UR`), **reset**, **one-click `1080x1508` Canvas PNG poster export**, and **close**.
 
-6. **Validate & Present**
-   - Confirm no `alert()`, `confirm()`, or `prompt()` calls, zero unresolved local image paths, and visually verify the rendered sealed pack before showing the single `.html` file in Canvas.
+7. **Validate & Present**
+   - Confirm zero `alert()`/`confirm()`/`prompt()`, zero unresolved local paths, and pass `check_web_app.py` before showing the single `.html` file in Canvas.
 
 ## Gotchas
 
-- **Never reuse a hardcoded pack cover**: Always generate a new opaque wrapper matching the user's actual images so a cyberpunk, anime, or fantasy pack never accidentally wears an ancient Chinese floral wrapper.
-- **Zero spoilers**: The pack cover and face-down card backs must never reveal the user's pull artwork prior to flipping.
-- **No mid-flip halo artifacts**: Always fade `.back-aura` out at flip start and separate 3D planes with `translateZ` so WebKit/Chromium never splits the glow across half the card during `rotateY`.
+- **Never hardcode one language**: Always match UI, card names, hints, buttons, and toast messages to the user's prompt language.
+- **Never reuse the wrinkled foil pouch as the card back**: Always generate a dedicated flat symmetrical collector card back.
+- **Never tear with a detached transform origin**: Always hinge `topFlap` at `${pct}% 100%` and trim black margins so no notch or black border appears mid-drag.
+- **No mid-flip halo artifacts**: Fade `.back-aura` immediately when flipping and keep faces separated with `translateZ`.
+- **Canvas export safety**: Wrap `toDataURL` and download trigger in `try/catch` with a localized toast fallback.

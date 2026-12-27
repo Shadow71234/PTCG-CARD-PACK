@@ -1,52 +1,69 @@
-# PTCG Card Pack Skill (`ptcg-card-pack`)
+# PTCG Card Pack Skill (v1.1)
 
-An open-source AI Agent Skill that transforms any set of user-provided or AI-generated illustrations into a **minimalist, luxury PTCG Pocket-style tear-open booster pack** as a single self-contained HTML file.
+[中文说明](#中文说明) | [English](#english)
 
-这是一个开源的 AI Skill，可以将任意一组 AI 绘画或插画作品，快速打包成一个**极简、典藏级、完全不剧透**的单文件互动 **PTCG 风格铝箔卡包**网页。
+---
 
-## Highlights / 核心特性
+## 中文说明
 
-- **Dynamic Theme Matching / 动态主题定制**：根据上传图片的题材与配色（古风、赛博朋克、奇幻星空、暗黑哥特、日系清新等）自动生成专属的**完全不透明金属铝箔封面**、背景聚光灯、字体与音效音阶，绝不固定某一种画风。
-- **Spoiler-Free Swipe-to-Tear / 零剧透划开撕包**：将铝箔袋无缝切分为可撕开的顶封条与袋身，支持手指/鼠标沿虚线划开，撕开后卡牌全部**背面朝上**并透出对应稀有度的脉冲光晕，再逐张 **3D 翻牌** 揭晓。
-- **Distinct `SR` / `SSR` / `UR` Materials / 去曝光三档材质**：摒弃易泛白过曝的 `color-dodge`，采用 `soft-light` / `overlay` 与压稳明度的底图处理，区分三档独立边框、暗纹肌理与光影折射：
-  - **`SR`**：哑光拉丝箔，简约细框，克制斜向柔光。
-  - **`SSR`**：珠光贝母菱格暗纹，双层渐变框与四角包角，柔和虹彩折射。
-  - **`UR`**：博物馆级浮雕厚框、双层内线、皇冠角饰与放射状暗纹。
-- **Refined Web Audio SFX / 温润拟真音效**：内建零外部依赖的 Web Audio 合成音效（细腻铝箔颗粒撕裂声 + 五声音阶/水晶泛音清鸣和弦，无刺耳锯齿波与爆音），附带极简静音开关。
-- **Single Self-Contained HTML / 单文件即开即玩**：所有图片自动压缩并内联为 Base64 Data URI，无需后端或构建工具，浏览器直接打开即可分享与游玩。
+一个极简、高质感的通用 Agent Skill：把你的插画或 AI 生成图片，一键封装为 **单个自包含 HTML 文件** 的 PTCG Pocket 风格撕包体验。
 
-## Repository Structure / 目录结构
+### v1.1 核心亮点
 
-```text
-ptcg-card-pack/
-├── SKILL.md       # Skill instructions & YAML frontmatter
-├── README.md      # Bilingual documentation
-├── LICENSE        # MIT License
-└── .gitignore
-```
+- **自动匹配 Prompt 语言**：自动识别用户输入语言（简体/繁体中文、英文、日文、韩文等），动态生成页面全部文案——标题、卡包名、卡牌名、滑动/翻牌提示、`360°` 赏析、自动旋转/回正/导出海报/关闭按钮及提示弹窗（仅保留通用的 `SR` / `SSR` / `UR` 稀有度徽章）。
+- **独立平整典藏卡背**：每次单独生成对称、平整硬挺的烫金/雕花实体卡背，严禁直接复用带褶皱的铝箔卡包封面作为卡背。
+- **无缺口物理撕包与连续「撕拉」音效**：切割前彻底裁净卡包黑边，撕裂层铰链支点（`transform-origin`）随实时进度同步移动，告别中间缺角；内建 Web Audio 实时合成「撕拉」引擎，叠加金属纤维颗粒感与拖动速度调制，松手即停。
+- **非纯黑氛围舞台**：根据卡图风格动态搭配雾面渐变柔光舞台与透视反光地面，拒绝死黑背景。
+- **2.5D 四层景深闪卡（`SSR` / `UR`）**：拆分前景主体抠图层（`fg`）与深度背景层（`bg`），在角色背后嵌入细纹暗雕/微晶镭射与缓慢旋转的星盘纹章，边框与文字稳稳钉死表层不做视差；采用 `soft-light` / `overlay` 克制反光，避免廉价彩虹与过曝。
+- **360° 自由旋转赏析与一键导出 PNG 海报**：翻牌后正下方直出 `360° 赏析` 按钮（摊牌页点击任意卡片同样进入），带真实金属厚度切面、惯性拖拽旋转、自动旋转（`SSR`/`UR` 默认开启）、回正及原生 Canvas `1080×1508` 高清海报导出。
+- **手机陀螺仪倾斜反光**：支持 `DeviceOrientationEvent` 随手势/机身倾斜流动光泽，安全兼容 iOS 13+ 权限申请。
 
-## Usage / 使用方法
+### 使用方法
 
-### Install in Agent Platforms / 导入到支持 Skill 的平台
-1. Download or clone this repository into your skills directory (e.g., `skills/ptcg-card-pack/`), or upload `SKILL.md` directly via your platform's Skills Manager UI.
-2. Attach your images and prompt:
+1. 将 `SKILL.md` 放入你的 Agent 技能目录（例如 `~/.agents/skills/ptcg-card-pack/SKILL.md`）。
+2. 上传图片并直接发送指令：
+   - `"@ptcg-card-pack 将这组图片做成PTCG风格卡包"`
+   - `"@ptcg-card-pack Wrap these illustrations into a PTCG-style booster pack"`
+   - `"@ptcg-card-pack このイラストでPTCG風のカードパックを作って"`
 
-```text
-@ptcg-card-pack 将这三张图片弄成 PTCG 风格卡包
-```
+### 文件结构
 
-### Manual Push to GitHub / 手动推送到 GitHub
+- `SKILL.md` — 技能核心规则与生成流程
+- `README.md` — 中英双语说明文档
+- `CHANGELOG.md` — 版本更新日志
+- `LICENSE` — MIT 开源协议
 
-```bash
-cd ptcg-card-pack-skill
-git init
-git add .
-git commit -m "Initial commit: add ptcg-card-pack skill"
-git branch -M main
-git remote add origin https://github.com/<your-username>/ptcg-card-pack.git
-git push -u origin main
-```
+---
+
+## English
+
+A minimalist, art-first Agent Skill that turns your illustrations or AI-generated images into a luxury, PTCG Pocket-style tear-open booster pack in a **single self-contained HTML file**.
+
+### Highlights in v1.1
+
+- **Automatic Prompt Language Matching**: Automatically detects your prompt language (English, Chinese, Japanese, Korean, etc.) and localizes all UI labels, card names, hints, buttons, tooltips, and toast messages while keeping `SR` / `SSR` / `UR` badges universal.
+- **Dedicated Flat Collector Card Back**: Always generates a separate, flat, symmetrical embossed card back—never reusing the wrinkled foil booster pouch.
+- **Gap-Free Progressive Tear Physics & Continuous Foil-Rip Audio**: Black margins are tight-cropped before slicing; the torn strip hinges directly at the live drag point (`${pct}% 100%`) so no gap or notch appears mid-tear. Includes real-time Web Audio velocity-driven foil-rip synthesis + soft crystalline chimes.
+- **Atmospheric Non-Black Staging**: Replaces flat black backdrops with frosted radial lighting and a subtle perspective floor matched to your artwork's palette.
+- **2.5D Layered `SSR` / `UR` Foil Cards**: Separates foreground cutout (`fg`) and atmospheric background (`bg`) behind pinned luxury borders, fine guilloché foil etching, and a rotating celestial crest behind `UR` artwork. Uses balanced `soft-light` / `overlay` sheen without overexposure.
+- **360° Rotatable Inspect & One-Click PNG Export**: Shows a sleek `360°` inspect button immediately after flipping each card (and on click in the final spread) with extruded metallic slab edges, inertia rotation, auto-rotate (default on for `SSR`/`UR`), reset, and native Canvas `1080×1508` PNG poster export.
+- **Mobile Gyroscope Tilt**: Supports `DeviceOrientationEvent` tilt sheen with safe iOS 13+ permission gating.
+
+### Usage
+
+1. Place `SKILL.md` in your agent's skills directory (e.g., `~/.agents/skills/ptcg-card-pack/SKILL.md`).
+2. Upload your artwork and prompt your agent in any language:
+   - `"@ptcg-card-pack Wrap these illustrations into a PTCG-style booster pack"`
+   - `"@ptcg-card-pack 将这组图片做成PTCG风格卡包"`
+   - `"@ptcg-card-pack このイラストでPTCG風のカードパックを作って"`
+
+### Repository Structure
+
+- `SKILL.md` — Core skill instructions and workflow
+- `README.md` — Bilingual (Chinese / English) documentation
+- `CHANGELOG.md` — Release history
+- `LICENSE` — MIT License
 
 ## License
 
-Released under the [MIT License](./LICENSE).
+MIT
